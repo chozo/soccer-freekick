@@ -5,13 +5,20 @@ import {firstKeeperContact} from './save.mjs';
 export {R,clamp,lerp,wallRise};
 export const W=7.32, H=2.44, DT=1/180, TAU=2*Math.PI;
 export function rng(seed){let n=seed>>>0;return ()=>{let t=n+=0x6d2b79f5;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296}}
+// Build the shared layout from a ball spot and a wall. The wall stands on one line,
+// 9.15 m from the ball; `off` slides it sideways and `people` runs from screen-left to right.
+export function arrange({seed,bx,bz,side,off,people,keeperX}){
+ const distance=Math.hypot(bx,bz),nx=-bx/distance,nz=-bz/distance,rx=nz,rz=-nx,n=people.length;
+ const midX=bx+nx*9.15+rx*off,midZ=bz+nz*9.15+rz*off;
+ const wall=people.map((person,i)=>{const k=(i-(n-1)/2)*.55;return{x:midX+k*rx,z:midZ+k*rz,...person,id:i}});
+ return {seed:seed>>>0,bx,bz,distance,nx,nz,rx,rz,side,wall,yaw:Math.atan2(nx,nz),keeperX,keeperZ:-.39};
+}
 export function scenario(seed){
- const random=rng(seed),range=(a,b)=>lerp(a,b,random()), bx=range(-9.5,9.5), bz=-range(18,26.5), distance=Math.hypot(bx,bz);
- const nx=-bx/distance,nz=-bz/distance,rx=nz,rz=-nx;
+ const random=rng(seed),range=(a,b)=>lerp(a,b,random()), bx=range(-9.5,9.5), bz=-range(18,26.5);
  const side=Math.abs(bx)<1.5?(random()<.5?-1:1):Math.sign(bx);
- const n=3+Math.floor(random()*3), off=side*range(.35,1.05), midX=bx+nx*9.15+rx*off,midZ=bz+nz*9.15+rz*off;
- const wall=Array.from({length:n},(_,i)=>{const k=(i-(n-1)/2)*.55;return{x:midX+k*rx,z:midZ+k*rz,h:range(1.70,1.88),jump:range(.23,.39),skin:Math.floor(random()*4),id:i}});
- return {seed:seed>>>0,bx,bz,distance,nx,nz,rx,rz,side,wall,yaw:Math.atan2(nx,nz),keeperX:-side*range(.82,1.35),keeperZ:-.39};
+ const n=3+Math.floor(random()*3), off=side*range(.35,1.05);
+ const people=Array.from({length:n},()=>({h:range(1.70,1.88),jump:range(.23,.39),skin:Math.floor(random()*4)}));
+ return arrange({seed,bx,bz,side,off,people,keeperX:-side*range(.82,1.35)});
 }
 export function contact(x,y){x=clamp(x,-1,1);y=clamp(y,-1,1);const l=Math.max(1,Math.hypot(x,y));return{x:x/l,y:y/l}}
 export function powerAt(seconds){const a=((seconds%2.15)+2.15)%2.15/2.15;return 0.5-0.5*Math.cos(a*TAU)}

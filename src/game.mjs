@@ -1,9 +1,9 @@
 import{KICK_TIME}from'./kinematics.mjs';
 import {scenario,clamp,contact,powerAt,simulate,RESULT,MIN_ELEVATION,MAX_ELEVATION,START_ELEVATION} from './physics.mjs';
+import {OFFICIAL_STAGES,stageScenario} from './stages.mjs';
+export {OFFICIAL_STAGES,stageScenario};
 export const REPLAY_SPEED=.55;
-export const OFFICIAL_SEEDS=Object.freeze([0,11,19,22,69,15,13,2,17,57]);
 export const MAX_TRIES=3;
-export const stageScenario=index=>scenario(OFFICIAL_SEEDS[index]);
 export const REPLAY_ANGLES=[
  {id:'goal',label:'ゴール裏',description:'ゴール裏の寄り映像で、飛びつきとネットの揺れを。'},
  {id:'kicker',label:'キッカー側',description:'足元のキックからボールを追いかける。'},
@@ -15,8 +15,8 @@ export class Game{
  start(){if(this.phase==='title')this.phase='aim'}
  resetRun(mode,stage=null){
   this.mode=mode;this.practiceStage=stage;this.round=1;this.goals=0;this.shots=0;this.continues=0;this.records=[];this.summaryReplay=null;
-  this.seed=mode==='official'?OFFICIAL_SEEDS[0]:stage===null?this.initialSeed:OFFICIAL_SEEDS[stage];
-  this.s=scenario(this.seed);this.tries=1;this.prev=null;this.resetShot();this.clearAim();this.phase='aim';
+  this.seed=this.initialSeed;
+  this.s=mode==='official'?stageScenario(0):stage===null?scenario(this.seed):stageScenario(stage);this.tries=1;this.prev=null;this.resetShot();this.clearAim();this.phase='aim';
  }
  beginOfficial(){this.resetRun('official')}
  beginPractice(stage=null){this.resetRun('practice',stage)}
@@ -24,7 +24,7 @@ export class Game{
  menu(){this.resetRun('practice');this.phase='title'}
  get official(){return this.mode==='official'}
  get remaining(){return this.official?Math.max(0,MAX_TRIES-this.tries+(this.phase==='aim'||this.phase==='contact'||this.phase==='power'?1:0)):Infinity}
- get complete(){return this.official&&this.goals===OFFICIAL_SEEDS.length}
+ get complete(){return this.official&&this.goals===OFFICIAL_STAGES.length}
  get defeated(){return this.phase==='summary'&&this.official&&!this.complete&&!!this.shot&&!this.shot.goal&&this.tries>=MAX_TRIES}
  // A continuation replenishes only the current stage's three-shot allowance.
  // Preserve the entire match history and the last failed trajectory for correction.
@@ -63,9 +63,9 @@ export class Game{
   if(this.terminal){this.phase='summary';return true}
   if(this.shot.goal){
    if(!this.official&&this.practiceStage!==null)return this.repeatPractice();
-   if(this.official){this.round++;this.seed=OFFICIAL_SEEDS[this.round-1]}
+   if(this.official)this.round++;
    else if(this.practiceStage===null){this.round++;this.seed=(Math.imul(this.seed,1664525)+1013904223)>>>0}
-   this.s=scenario(this.seed);this.tries=1;this.prev=null;this.clearAim()
+   this.s=this.official?stageScenario(this.round-1):scenario(this.seed);this.tries=1;this.prev=null;this.clearAim()
   }
   else{this.prev={shot:this.shot,kick:{...this.kick}};this.tries++;this.power=0}
   this.resetShot();this.phase='aim'

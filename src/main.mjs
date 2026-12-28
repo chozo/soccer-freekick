@@ -2,7 +2,7 @@ import{CrowdAudio}from'./crowd-audio.mjs';
 import{KICK_TIME}from'./kinematics.mjs';
 import{Inspection}from'./inspection.mjs';
 import{TitleDemo}from'./title-demo.mjs';
-import {Game,describeAim,describeContact,bendArrow,REPLAY_ANGLES,OFFICIAL_SEEDS,MAX_TRIES} from './game.mjs';import{clamp,RESULT}from'./physics.mjs';import{Scene,KeeperMonitor}from'./scene.mjs';
+import {Game,describeAim,describeContact,bendArrow,REPLAY_ANGLES,OFFICIAL_STAGES,MAX_TRIES} from './game.mjs';import{clamp,RESULT}from'./physics.mjs';import{Scene,KeeperMonitor}from'./scene.mjs';
 const get=id=>document.getElementById(id);
 // Optional shareable drill: same physics, keeper and controls as any random kick.
 let driveDrill=globalThis.location?.hash==='#drive';
@@ -20,20 +20,20 @@ if(!sound)crowd.setEnabled(false);
 function soundLabel(){get('sound').setAttribute('aria-label','声援・効果音を'+(sound?'オフ':'オン')+'にする');get('sound').setAttribute('aria-pressed',String(sound))}
 soundLabel();
 if(driveDrill){get('start').textContent='壁越え練習を始める';get('officialNote').textContent='固定18.5m ／ 回数無制限';get('practiceChoice').value='0'}
-for(let i=0;i<OFFICIAL_SEEDS.length;i++){
+for(let i=0;i<OFFICIAL_STAGES.length;i++){
  get('stageResult'+i).addEventListener('click',()=>{crowd.unlock();if(g.replayRecorded(i)){resetAudioCut();show()}});
 }
 function showSummary(){
  get('summaryTitle').textContent=g.complete?'全ステージクリア！':'ゲームオーバー';
  get('summaryReason').textContent=g.complete?'10ステージをすべて突破！':'ステージ '+g.round+' で3回ミス（'+RESULT[g.shot.kind][1]+'）';
  if(g.defeated)get('defeatStage').textContent='ステージ '+g.round+' で3回ミス';
- get('summaryGoals').textContent=g.goals+'/'+OFFICIAL_SEEDS.length;
+ get('summaryGoals').textContent=g.goals+'/'+OFFICIAL_STAGES.length;
  get('summaryShots').textContent=g.shots+'本';
  get('summaryRate').textContent=g.accuracy+'%';
  get('summaryContinues').textContent=g.continues+'回';
  hidden('summaryContinueNote',g.continues===0);
  get('restartOfficial').textContent=g.defeated?'同じステージから再開':'もう一度公式戦';
- for(let i=0;i<OFFICIAL_SEEDS.length;i++){
+ for(let i=0;i<OFFICIAL_STAGES.length;i++){
   const r=g.records[i],b=get('stageResult'+i),m=get('stageMark'+i);
   m.textContent=r?(r.attempts.length<=MAX_TRIES?r.attempts.map(k=>k==='goal'?'○':'×').join(''):(r.goal?'○ ':'× ')+r.attempts.length+'本'):'－';
   b.dataset.status=r?(r.goal?'goal':'miss'):'unplayed';b.disabled=!r?.goal;
@@ -80,7 +80,7 @@ function show(){const p=g.phase,celebrating=p==='result'&&!!g.shot?.goal;crowd.s
  document.querySelectorAll('.steps span').forEach((e,i)=>{e.classList.toggle('live',i===['aim','contact','power'].indexOf(p));e.setAttribute('aria-current',i===['aim','contact','power'].indexOf(p)?'step':'false')});
  get('sceneName').textContent=p==='summary'?'FINAL RESULT':celebrating?'GOAL CELEBRATION · '+String(g.round).padStart(2,'0'):p==='replay'?'GOAL REPLAY':p==='title'?'NIGHT SESSION':'CHALLENGE '+String(g.official?g.round:g.practiceStage!==null?g.practiceStage+1:g.round).padStart(2,'0');
  get('counter').textContent=p==='title'?'DIRECT FK':p==='summary'?'公式戦終了':g.official?'公式戦 · '+g.tries+' 回目':'練習 · '+g.tries+' 回目';
- if(g.official){get('stageHud').textContent='STAGE '+String(g.round).padStart(2,'0')+' / '+OFFICIAL_SEEDS.length;get('livesHud').textContent=g.shot?.goal?'クリア！':('残り '+g.remaining+' / '+MAX_TRIES+' 回')}
+ if(g.official){get('stageHud').textContent='STAGE '+String(g.round).padStart(2,'0')+' / '+OFFICIAL_STAGES.length;get('livesHud').textContent=g.shot?.goal?'クリア！':('残り '+g.remaining+' / '+MAX_TRIES+' 回')}
  if(p==='summary')showSummary();
  get('situation').textContent='ゴールまで '+g.s.distance.toFixed(1)+' m　／　壁 '+g.s.wall.length+' 人';
  get('aimOut').textContent=describeAim(g.aim);get('aimSlider').value=g.aim;get('pitchOut').textContent='高さ '+g.elevation+'°';get('pitchSlider').value=g.elevation;get('spinArrow').textContent=bendArrow(g.cx,g.cy);

@@ -32,7 +32,8 @@ for(const [ww,hh]of [[320,320],[390,480],[1000,530]])test('entry input loop: '+w
  keys('ArrowLeft');assert.match(E.aimOut.textContent,/左 1/);keys(' ');assert.equal(E.app.dataset.phase,'contact');keys('ArrowDown');keys('Escape');assert.equal(E.app.dataset.phase,'aim');assert.ok(n.draw>3);assert.ok(n.inputs>=12);
 });
 test('entry replay of reported v2 false goal shows SAVED and offers same setup, not next round',async()=>{
- const {map:E,frame}=await boot(390,480,'save');frame();E.start.fire('click');let layout=E.situation.textContent;
+ // The reported shot belongs to the seed-0 layout, so use random practice (crypto is fixed to 0).
+ const {map:E,frame}=await boot(390,480,'save');frame();E.practiceStart.fire('click');let layout=E.situation.textContent;
  E.aimSlider.value=2;E.aimSlider.fire('input');E.pitchSlider.value=10;E.pitchSlider.fire('input');E.aimOk.fire('click');const size=E.disc.getBoundingClientRect().width;E.disc.fire('pointerdown',{clientX:size*(.5-.46*.4),clientY:size*(.5-.46*.03)});E.disc.fire('pointerup');E.contactOk.fire('click');
  for(let i=0;i<150&&parseInt(E.powerValue.textContent)<81;i++)frame();E.shoot.fire('click');frame(88+Math.round(RUNUP*120));assert.equal(E.keeperStatus.textContent,'ボールを追視');frame(14);assert.equal(E.keeperStatus.textContent,'コースを読んで踏み込む');frame(34);assert.equal(E.keeperStatus.textContent,'正面で手を出す');frame(39);assert.equal(E.keeperStatus.textContent,'セーブ');
  assert.equal(E.event.hidden,false);assert.equal(E.event.children[0].textContent,'SAVED');assert.equal(E.outcome.hidden,true);
