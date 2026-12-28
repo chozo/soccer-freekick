@@ -184,7 +184,7 @@ export function replayCamera(s,shot,w,h,index=0,age=0,aim=0){
  if(index!==0){
   include(rigBounds(skeleton({...rigArgs,role:'kicker'})),1-smooth((t-.035)/.22));
   if(index===2){const along=(u.x-s.bx)*s.nx+(u.z-s.bz)*s.nz,wallWeight=smooth((along-5)/2.5)*(1-smooth((along-10)/2.8));
-   for(const d of s.wall)if(Math.abs(d.x-u.x)<1.65)include([[d.x,0,d.z],[d.x,d.h+wallRise(d,t),d.z]],wallWeight*.85)}
+   for(const d of s.wall)if(Math.abs(d.x-u.x)<1.65)include([[d.x,0,d.z],[d.x,d.h+wallRise(d,t,shot),d.z]],wallWeight*.85)}
  }
  const keeper=skeleton({...rigArgs,role:'keeper',id:2}),keeperWeight=index===0?1:smooth((u.z+7.7)/4.2);
  include(rigBounds(keeper),keeperWeight);

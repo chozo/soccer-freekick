@@ -101,7 +101,7 @@ function show(){const p=g.phase,celebrating=p==='result'&&!!g.shot?.goal;crowd.s
  document.querySelectorAll('.steps span').forEach((e,i)=>{e.classList.toggle('live',i===['aim','contact','power'].indexOf(p));e.setAttribute('aria-current',i===['aim','contact','power'].indexOf(p)?'step':'false')});
  get('sceneName').textContent=p==='summary'?'FINAL RESULT':celebrating?'GOAL CELEBRATION · '+String(g.round).padStart(2,'0'):p==='replay'?'GOAL REPLAY':p==='title'?'NIGHT SESSION':'CHALLENGE '+String(g.official?g.round:g.practiceStage!==null?g.practiceStage+1:g.round).padStart(2,'0');
  get('counter').textContent=p==='title'?'DIRECT FK':p==='summary'?'公式戦終了':g.official?'公式戦 · '+g.tries+' 回目':'練習 · '+g.tries+' 回目';
- if(g.official){get('stageHud').textContent='STAGE '+String(g.round).padStart(2,'0')+' / '+OFFICIAL_STAGES.length;get('livesHud').textContent=g.shot?.goal?'クリア！':('残り '+g.remaining+' / '+MAX_TRIES+' 回')}
+ if(g.official){get('stageHud').textContent='STAGE '+String(g.round).padStart(2,'0')+' / '+OFFICIAL_STAGES.length;updateLives()}
  if(p==='summary')showSummary();
  get('situation').textContent='ゴールまで '+g.s.distance.toFixed(1)+' m　／　壁 '+g.s.wall.length+' 人';
  get('aimOut').textContent=describeAim(g.aim);get('aimSlider').value=g.aim;get('pitchOut').textContent='高さ '+g.elevation+'°';get('pitchSlider').value=g.elevation;get('spinArrow').textContent=bendArrow(g.cx,g.cy);
@@ -112,7 +112,9 @@ function show(){const p=g.phase,celebrating=p==='result'&&!!g.shot?.goal;crowd.s
  hidden('replayAgain',p!=='result'||!g.shot?.goal);hidden('practiceRepeat',p!=='result'||g.official||!g.shot?.goal||g.practiceStage!==null);if(p==='result'){let [en,title,hint]=RESULT[g.shot.kind];get('resultEn').textContent=en;get('resultTitle').textContent=title;get('resultHint').textContent=hint+(g.complete?' 全10ステージクリア！':g.official&&!g.shot.goal?' 残り '+g.remaining+' 回。':'');get('resultData').textContent=describeAim(g.kick.aim)+' ／ 仰角 '+g.kick.elevation+'°　·　'+describeContact(g.kick.cx,g.kick.cy)+'　·　パワー '+Math.round(g.kick.power*100)+'%';get('again').textContent=g.shot.goal?(g.complete?'最終結果を見る':g.official?'次のステージ':g.practiceStage!==null?'同じ配置でもう一度':'次のフリーキック'):'再挑戦';get('announce').textContent=title+'。'+hint}
  if(p==='replay'){const angle=REPLAY_ANGLES[g.replayIndex];get('replayLabel').textContent=(g.replayIndex+1)+'/'+REPLAY_ANGLES.length+' '+angle.label+' ・ スロー';get('replayCount').textContent='ANGLE 0'+(g.replayIndex+1)+' / 0'+REPLAY_ANGLES.length+' · 0.55×';get('replayTitle').textContent=angle.label+'リプレイ';get('replayHint').textContent=angle.description;hidden('nextReplay',g.replayIndex===REPLAY_ANGLES.length-1);get('announce').textContent=angle.label+'からリプレイ '+(g.replayIndex+1)+'回目。';updateReplay()}
  updatePower();impact();dirty=true}
-function impact(){const live=(g.phase==='flight'||g.phase==='replay'||g.phase==='result')&&g.shot&&g.displayAge>=KICK_TIME+g.shot.end.t;
+// 結果が先に分からないよう、「クリア！」はボールがゴールに入ってから出す。
+function updateLives(){if(!g.official)return;const scored=g.shot?.goal&&(g.phase!=='flight'||g.displayAge>=KICK_TIME+g.shot.end.t);get('livesHud').textContent=scored?'クリア！':('残り '+g.remaining+' / '+MAX_TRIES+' 回')}
+function impact(){updateLives();const live=(g.phase==='flight'||g.phase==='replay'||g.phase==='result')&&g.shot&&g.displayAge>=KICK_TIME+g.shot.end.t;
  hidden('event',!live);if(live){const e=RESULT[g.shot.kind];get('event').children[0].textContent=e[0];get('event').children[1].textContent=e[1]}}
 function updateReplay(){if(g.phase!=='replay')return;get('replayFill').style.width=(100*g.replayAge/g.replayDuration)+'%'}
 function updatePower(){if(g.phase!=='power')return;const n=Math.round(g.power*100);get('powerValue').textContent=n+'%';get('fill').style.width=n+'%';get('needle').style.left=n+'%'}

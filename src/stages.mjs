@@ -4,7 +4,7 @@
 //   jump     壁のジャンプの高さ（m）
 //   shift    壁を近い側のポスト寄りへずらす量（m）  keeper キーパーが遠い側へ寄る量（m）。負は近い側
 // この物理では、遠いほど壁を越えてから球を落とす余裕ができて易しくなる。そのため後半ほど近づける。
-// 壁が高く跳ぶほど、足元を抜ける低い球が通りやすくなる。jump を上げるときは keeper で低いコースも塞ぐ。
+// 低い球には壁が跳ばない（kinematics.mjs の LOW_BALL）ので、jump を上げても足元の抜け道はできない。
 // ボールはペナルティエリア（ゴールラインから16.5m）の外に置く。変えたら tests/official.test.mjs で難しさの順を確かめる。
 import {arrange} from './physics.mjs';
 export const OFFICIAL_STAGES=Object.freeze([

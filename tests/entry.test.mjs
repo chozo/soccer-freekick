@@ -263,3 +263,13 @@ test('stage title: shown big at each official stage start, controls wait, retry 
  E.menu.fire('click');E.quitConfirm.fire('click');assert.equal(E.app.dataset.phase,'title');assert.equal(E.stageIntro.hidden,true);assert.equal(E.deck.inert,false);
  E.practiceChoice.value='4';E.practiceStart.fire('click');assert.equal(E.stageIntro.hidden,true,'practice starts immediately');
 });
+
+test('stage title HUD: a scoring kick looks like any other until the ball is in, then says クリア！',async()=>{
+ const {map:E,frame}=await boot(390,480,'clear-timing');E.start.fire('click');
+ const shoot=(aim,pitch,cy,power)=>{E.aimSlider.value=aim;E.aimSlider.fire('input');E.pitchSlider.value=pitch;E.pitchSlider.fire('input');E.aimOk.fire('click');const z=E.disc.getBoundingClientRect().width;E.disc.fire('pointerdown',{clientX:z*.5,clientY:z*(.5-.46*cy)});E.disc.fire('pointerup');E.contactOk.fire('click');for(let i=0;i<160&&parseInt(E.powerValue.textContent)<power;i++)frame();E.shoot.fire('click');
+  const before=new Set(),after=new Set();for(let i=0;i<600&&E.app.dataset.phase==='flight';i++){(E.event.hidden?before:after).add(E.livesHud.textContent);frame()}return [[...before],[...after]]};
+ assert.deepEqual(shoot(0,3,0,5),[['残り 2 / 3 回'],['残り 2 / 3 回']]);E.again.fire('click');
+ assert.deepEqual(shoot(-7,23,.85,64),[['残り 1 / 3 回'],['クリア！']]);
+ assert.equal(E.app.dataset.phase,'replay');frame(5);assert.equal(E.livesHud.textContent,'クリア！');
+ E.skipReplay.fire('click');assert.equal(E.livesHud.textContent,'クリア！');E.again.fire('click');assert.equal(E.livesHud.textContent,'残り 3 / 3 回');
+});

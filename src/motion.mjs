@@ -50,7 +50,7 @@ export function skeleton(arg){
  }const crouch=maxHipY-pelvis[1];pelvis[1]+=crouch;wrists=wrists.map(p=>[p[0],p[1]+crouch,p[2]]);
 
  }else if(role==='wall'){
- const j=active?wallRise(def,t)/scale:0,prep=active?pulse(age-RUNUP,.28,.66,.78):0,land=active?pulse(t,.59,.715,.99):0;
+ const j=active?wallRise(def,t,shot)/scale:0,prep=active?pulse(age-RUNUP,.28,.66,.78):0,land=active&&!shot?.wallStays?pulse(t,.59,.715,.99):0;
  const elapsed=shot?.kind==='wall'&&shot.wallId===def.id&&active?t-shot.end.t:-1,flinch=elapsed>=0?pulse(elapsed,-.012,.085,.49):0;
  const set=active?pulse(age-RUNUP,.17,.48,.68):0;
  pelvis=[.015*Math.sin(id*4)+.018*Math.sin(id*1.9)*set,.895-prep*.115-land*.129+j+.003*idleWave,-flinch*.066];pitch=.075+prep*.17+land*.19-flinch*.21;roll=flinch*(id%2?1:-1)*.22;

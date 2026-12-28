@@ -1,8 +1,8 @@
 // World axes: +X to the keeper's left (screen right), +Y up, +Z towards goal.
 // All dimensions and outputs in metres, radians, seconds.
-import {R,clamp,lerp,wallRise} from './kinematics.mjs';
+import {R,clamp,lerp,wallRise,LOW_BALL} from './kinematics.mjs';
 import {firstKeeperContact} from './save.mjs';
-export {R,clamp,lerp,wallRise};
+export {R,clamp,lerp,wallRise,LOW_BALL};
 export const W=7.32, H=2.44, DT=1/180, TAU=2*Math.PI;
 export function rng(seed){let n=seed>>>0;return ()=>{let t=n+=0x6d2b79f5;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296}}
 // Build the shared layout from a ball spot and a wall. The wall stands on one line,
@@ -36,9 +36,10 @@ function uninterrupted(s,k){
  let {vx,vy,vz,spin,dip,d}=initialVelocity(s,k);
  const rotation=[d.z*dip*3.6,spin*3.6,-d.x*dip*3.6];
  let p={x:s.bx,y:R+.003,z:s.bz,t:0},points=[p],cross=null;
- let wallPassed=false,bounced=false;
+ // 壁まで届かない球でも跳ばない。
+ let wallPassed=false,wallStays=true,bounced=false;
  function finish(kind,e,extra={}){
-  points.push(e);return {kind,rotation,points,end:e,wallPassed,bounced,goal:kind==='goal',...extra};
+  points.push(e);return {kind,rotation,points,end:e,wallPassed,wallStays,bounced,goal:kind==='goal',...extra};
  }
  for(let i=1;i<=1000;i++){
   // Lateral aerodynamic acceleration perpendicular to horizontal velocity. Drag reduces speed and curl.
@@ -52,8 +53,8 @@ function uninterrupted(s,k){
   const plane=q=>(q.x-s.bx)*s.nx+(q.z-s.bz)*s.nz;
   if(!wallPassed&&plane(b)>=9.15-R*.6){
    const e=interp(p,b,clamp((9.15-R*.6-plane(p))/(plane(b)-plane(p)),0,1));
-   wallPassed=true;
-   for(const w of s.wall){const horizontal=Math.abs((e.x-w.x)*s.rx+(e.z-w.z)*s.rz),rise=wallRise(w,e.t),relative=e.y-rise;
+   wallPassed=true;wallStays=e.y<LOW_BALL;
+   for(const w of s.wall){const horizontal=Math.abs((e.x-w.x)*s.rx+(e.z-w.z)*s.rz),rise=wallRise(w,e.t,{wallStays}),relative=e.y-rise;
     const width=relative>w.h-.23?.135:relative>w.h*.48?.255:.216;
     if(relative<=w.h+R&&relative>=-R&&horizontal<=width+R*.84)return finish('wall',e,{wallId:w.id});
    }
