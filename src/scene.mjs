@@ -4,6 +4,7 @@ import{netBall,netHit,netDeflect}from'./goal-net.mjs';
 import {keeperLabel} from './keeper-brain.mjs';
 import {skeleton,celebrationRig,defeatRig} from './motion.mjs';
 import {paintAthlete} from './athlete.mjs';
+import {championRig,trophyPoints,trophyFaces,confetti} from './victory.mjs';
 import {clamp,lerp,R,H,W,TAU,rng,wallRise,direction,pointAt} from './physics.mjs';
 const V=(x=0,y=0,z=0)=>[x,y,z],add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,s)=>a.map(v=>v*s),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],norm=a=>mul(a,1/(Math.hypot(...a)||1)),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],mix=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t));
 const smooth=t=>(t=clamp(t,0,1))*t*(3-2*t);
@@ -216,6 +217,16 @@ export function defeatCamera(r,w,h,t=0){
  for(const p of poses){const q=ref.cam(p);if(q[2]>.30){rx=Math.max(rx,Math.abs(q[0]/q[2]));ry=Math.max(ry,Math.abs(q[1]/q[2]))}}
  return camera(at,to,w,h,Math.min(h*1.45,w*1.75,w*.40/(rx+.035),h*(portrait?.29:.37)/(ry+.04)),cy);
 }
+// Slow full orbit around the champion (about 14 seconds), starting from the front.
+// The trophy is part of the fitted silhouette, so it is never cropped overhead.
+export function championCamera(r,w,h,t=0){
+ const theta=r.yaw+.55-t*TAU/14,rad=3.5,at=[r.pelvis[0]+Math.sin(theta)*rad,1.18+.22*Math.sin(t*.45),r.pelvis[2]+Math.cos(theta)*rad];
+ const to=[r.pelvis[0],1.22,r.pelvis[2]],cy=h*.52,ref=camera(at,to,w,h,1,cy);let rx=.08,up=.08,down=.08;
+ // Fit the raised trophy from the first frame: the lens must not zoom while it is lifted.
+ const top=[r.pelvis[0],2.42,r.pelvis[2]];
+ for(const p of [...rigBounds(r),...trophyPoints(r.trophy),top]){const q=ref.cam(p);if(q[2]>.30){rx=Math.max(rx,Math.abs(q[0]/q[2]));up=Math.max(up,q[1]/q[2]);down=Math.max(down,-q[1]/q[2])}}
+ return camera(at,to,w,h,Math.min(h*1.45,w*1.75,w*.42/(rx+.03),h*.47/(up+.02),h*.43/(down+.02)),cy);
+}
 function lightBloom(ctx,cam){
  const lamps=[];for(let x=-33;x<=33;x+=11.4){lamps.push([x,10.55,9.97],[-x,10.55,-77.97],[40.97,10.55,x-34],[-40.97,10.55,-x-34])}
  ctx.save();ctx.globalCompositeOperation='screen';
@@ -227,15 +238,15 @@ function lightBloom(ctx,cam){
 export class Scene{
  constructor(c){this.c=c;this.ctx=c.getContext('2d',{alpha:false});this.bg=document.createElement('canvas');this.cache='';this.cam=null;this.gpu=Stadium3D.create()}
  resize(){let b=this.c.getBoundingClientRect(),d=Math.min(1.65,window.devicePixelRatio||1),w=Math.max(1,Math.round(b.width*d)),h=Math.max(1,Math.round(b.height*d));if(w!==this.c.width||h!==this.c.height){this.c.width=w;this.c.height=h;this.bg.width=w;this.bg.height=h;this.cache=''}this.d=d;return [w,h]}
- render(state,now,view=null){const [w,h]=this.resize();if(w<5||h<5)return;const ctx=this.ctx,s=state.s,flight=state.shot,phase=state.phase==='summary'?'result':state.phase,isFlight=phase==='flight'||phase==='replay'||phase==='result',replay=phase==='replay',angle=replay?(state.replayIndex??0):-1,celebrating=phase==='result'&&!!flight?.goal,celebrationTime=celebrating?(state.celebrationAge||0):0,age=isFlight?(state.displayAge??state.age):0,t=age-KICK_TIME,shotTime=isFlight?Math.max(0,t):0,phys=flight&&isFlight?(shotTime>flight.end.t?aftermath(flight,shotTime):pointAt(flight,shotTime)):{x:s.bx,y:R,z:s.bz};
+ render(state,now,view=null){const [w,h]=this.resize();if(w<5||h<5)return;const ctx=this.ctx,s=state.s,flight=state.shot,phase=state.phase==='summary'?'result':state.phase,isFlight=phase==='flight'||phase==='replay'||phase==='result',replay=phase==='replay',angle=replay?(state.replayIndex??0):-1,champion=!!state.champion,celebrating=!champion&&phase==='result'&&!!flight?.goal,celebrationTime=celebrating?(state.celebrationAge||0):0,age=isFlight?(state.displayAge??state.age):0,t=age-KICK_TIME,shotTime=isFlight?Math.max(0,t):0,phys=flight&&isFlight?(shotTime>flight.end.t?aftermath(flight,shotTime):pointAt(flight,shotTime)):{x:s.bx,y:R,z:s.bz};
  const travel=isFlight&&flight?smooth(shotTime/(flight.end.t+.08)):0;
- const runner=celebrating?celebrationRig(s,celebrationTime):null,defeat=state.defeated?defeatRig(s,state.defeatAge||0,state.aim):null,cinematic=runner||defeat;
- this.cam=runner?celebrationCamera(runner,w,h,celebrationTime):defeat?defeatCamera(defeat,w,h,state.defeatAge||0):replay?replayCamera(s,flight,w,h,angle,Math.round(age*60)/60,state.aim):shotCamera(s,flight,phase,w,h,travel,view);const cam=this.cam;
+ const runner=celebrating?celebrationRig(s,celebrationTime):null,defeat=state.defeated?defeatRig(s,state.defeatAge||0,state.aim):null,winner=champion?championRig(state.championAge||0):null,cinematic=runner||defeat||winner;
+ this.cam=winner?championCamera(winner,w,h,state.championAge||0):runner?celebrationCamera(runner,w,h,celebrationTime):defeat?defeatCamera(defeat,w,h,state.defeatAge||0):replay?replayCamera(s,flight,w,h,angle,Math.round(age*60)/60,state.aim):shotCamera(s,flight,phase,w,h,travel,view);const cam=this.cam;
  const reverse=cinematic?cam.f[2]<-.62:angle===0,side=cinematic?(!reverse&&Math.abs(cam.f[0])>.55?-Math.sign(cam.f[0]):0):angle===2?(s.bx<0?-1:1):0;
- const shared={s,t:shotTime,age,active:isFlight,shot:flight,aim:state.aim,idle:isFlight?0:now},aactors=s.wall.map(d=>({r:skeleton({...shared,role:'wall',id:d.id,def:d}),variation:d.skin}));aactors.push({r:skeleton({...shared,t:keeperDisplayTime(flight,shotTime),role:'keeper',id:2}),variation:2},{r:cinematic||skeleton({...shared,role:'kicker'}),variation:0});
+ const shared={s,t:shotTime,age,active:isFlight,shot:flight,aim:state.aim,idle:isFlight?0:now},aactors=winner?[{r:winner,variation:0}]:s.wall.map(d=>({r:skeleton({...shared,role:'wall',id:d.id,def:d}),variation:d.skin}));if(!winner)aactors.push({r:skeleton({...shared,t:keeperDisplayTime(flight,shotTime),role:'keeper',id:2}),variation:2},{r:cinematic||skeleton({...shared,role:'kicker'}),variation:0});
  if(this.gpu){try{if(this.gpu.render(cam,state,aactors,phys,shotTime,isFlight)){ctx.drawImage(this.gpu.canvas,0,0);lightBloom(ctx,cam);this.c.dataset.renderer="webgl2";return}}catch(e){console.warn('3D rendering fallback',e);this.gpu=null}}
  this.c.dataset.renderer="canvas";
- const cache=[w,h,s.seed,phase==='title',angle,runner?'win'+Math.round(celebrationTime*30):defeat?'loss'+Math.round((state.defeatAge||0)*30):replay?Math.round(age*60):Math.round(travel*140),phase==='aim'?view?.x||0:0,phase==='aim'?view?.y||0:0].join(':');if(cache!==this.cache){skyPitch(this.bg.getContext('2d'),cam,reverse,side,!!cinematic);this.cache=cache}ctx.drawImage(this.bg,0,0);
+ const cache=[w,h,s.seed,phase==='title',angle,winner?'champion'+Math.round((state.championAge||0)*30):runner?'win'+Math.round(celebrationTime*30):defeat?'loss'+Math.round((state.defeatAge||0)*30):replay?Math.round(age*60):Math.round(travel*140),phase==='aim'?view?.x||0:0,phase==='aim'?view?.y||0:0].join(':');if(cache!==this.cache){skyPitch(this.bg.getContext('2d'),cam,reverse,side,!!cinematic);this.cache=cache}ctx.drawImage(this.bg,0,0);
  if(!reverse)goalMesh(ctx,cam,isFlight?flight:null,shotTime);
  const tar=point=>[point.x,point.y,point.z];
  if(state.prev&&['aim','contact','power'].includes(phase)&&state.trace!==false){const pts=state.prev.shot.points.filter((_,i)=>i%3===0).map(tar);line(ctx,cam,pts,'rgba(214,234,243,.56)',1.9*this.d,[3*this.d,5*this.d])}
@@ -256,6 +267,14 @@ export class Scene{
   const n=paintAthlete(cam,ctx,r,variation);if(n?.back&&r.role==='kicker'&&!r.defeated){billboard(ctx,cam,...n.pos,'10',.174,'#f4f2df',850);billboard(ctx,cam,...n.name,'STRIKE',.045,'#d9edda',750)}
  }
  if(!drawn)ball(ctx,cam,phys,shotTime,flight?.rotation);
+ if(winner){
+  const depth=o=>cam.cam(o.center||o.points[0])[2],body=cam.cam(winner.pelvis)[2],paper=confetti(state.championAge||0).filter(o=>depth(o)>.7).sort((a,b)=>depth(b)-depth(a));
+  // The body is already painted, so only paper in front of it may be drawn over the player.
+  const paint=o=>poly(ctx,cam,o.points,o.paint),head=cam.p(winner.pelvis),clear=o=>{const q=cam.p(o.center);return !q||Math.abs(q[0]-head[0])>cam.focal*.36/body};
+  for(const o of paper)if(depth(o)>body&&clear(o))paint(o);
+  for(const o of trophyFaces(winner.trophy).sort((a,b)=>depth(b)-depth(a)))paint(o);
+  for(const o of paper)if(depth(o)<=body)paint(o);
+ }
  if(flight?.kind==='save'&&isFlight&&shotTime>=flight.end.t&&shotTime<flight.end.t+.40){
   const dt=shotTime-flight.end.t,p=cam.p(flight.contact.point);
   if(p){const k=dt/.40;ctx.save();ctx.strokeStyle='rgba(240,255,182,'+(.82*(1-k))+')';ctx.lineWidth=1.55*this.d;ctx.beginPath();ctx.arc(p[0],p[1],(4+11*k)*this.d,0,TAU);ctx.stroke();ctx.restore()}

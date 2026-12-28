@@ -5,6 +5,7 @@ import{add,sub,mul,norm,cross,dot,len}from'./motion.mjs';
 import{R,W,H,TAU,clamp,lerp,rng,direction,pointAt}from'./physics.mjs';
 import{netDeflect,netHit}from'./goal-net.mjs';
 import{paintAthlete,torsoTransform}from'./athlete.mjs';
+import{trophyMesh,confetti}from'./victory.mjs';
 
 const rgbCache=new Map();
 function color(hex,alpha=1){
@@ -225,6 +226,13 @@ export function buildFrameMeshes(cam,state,actors,phys,shotTime,isFlight,w=new M
    for(const l of r.legs){for(const p of [l.knee,add(mul(l.hip,.55),mul(l.knee,.45))])shade.ellipse(p[0]+p[1]*.36,p[2]+p[1]*.23,.13+p[1]*.07,.16+p[1]*.08,[.012,.028,.017],.0125,.12);const [a,b,c]=l.ankle;shade.ellipse(a+b*.28,c+b*.21,.14+b*.15,.115+b*.10,[.012,.025,.015],.013,Math.max(.08,.49-b*.56))}
    // Shading is produced by vertex normals, not flat painted silhouettes.
    const detail=cam.focal/p[2]>41;paintAthlete(cam,null,r,variation,meshPainter(w,cam,detail));number(w,r,r.role==='kicker'?10:r.role==='keeper'?1:r.id+4);
+  }
+  const winner=actors.find(a=>a.r.trophy)?.r;
+  if(winner){
+   trophyMesh(w,winner.trophy,M.metal);
+   for(const o of confetti(state.championAge||0)){if(len(sub(o.center,cam.at))<.75)continue;
+    // Paper catches the floodlights as it turns; brightness follows its tilt.
+    const c=color(o.paint),k=.55+.32*Math.abs(o.normal[1]);w.patch(o.points,[c[0]*k,c[1]*k,c[2]*k,1],M.emit,o.normal)}
   }
   shade.ellipse(phys.x+phys.y*.35,phys.z+phys.y*.23,.15+phys.y*.10,.11+phys.y*.07,[.012,.027,.016],.014,Math.max(.10,.49-phys.y*.105));
   soccerBall(w,[phys.x,phys.y,phys.z],shotTime,shot?.rotation||[0,0,0]);

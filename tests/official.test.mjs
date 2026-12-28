@@ -1,10 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {Game,OFFICIAL_STAGES,stageScenario} from '../src/game.mjs';
 import {simulate,scenario,rng} from '../src/physics.mjs';
-const good=[
- [-7,23,0,.85,.64],[-11.5,12.5,-.9,-.1,.69],[8,13,.9,-.1,.62],[-3.5,23,-.8,.4,.5],[7.5,9,.9,.1,.8],
- [-6.5,22,-.8,.2,.45],[2.5,23,.9,.2,.47],[2.5,23,.9,.2,.47],[2,27,-.5,.8,.55],[-5,8.5,-.8,.5,.54]
-].map(([aim,elevation,cx,cy,power])=>({aim,elevation,cx,cy,power}));
+import {good} from './official-routes.mjs';
 const bad={aim:0,elevation:3,cx:0,cy:0,power:.1};
 function kick(g,k){assert.equal(g.phase,'aim');g.turn(k.aim);g.pitch(k.elevation);g.advance();g.hit(k.cx,k.cy);g.advance();g.power=k.power;g.advance();while(g.phase==='flight')g.tick(.06);return g.shot}
 test('official fixed layouts across sessions; difficulty progression and generous real scoring routes',()=>{

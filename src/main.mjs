@@ -41,10 +41,31 @@ function showSummary(){
  }
  get('announce').textContent=get('summaryTitle').textContent+'。'+(g.defeated?'ステージ '+g.round+' で3回ミス。':'')+g.goals+'ゴール、成功率 '+g.accuracy+'%、コンティニュー '+g.continues+'回';
 }
-function begin(official,stage=null){if(g.modal)return;crowd.unlock();if(official)g.beginOfficial();else g.beginPractice(stage);view.reset();resetAudioCut();beep('click');show();get('announce').textContent=official?'公式戦を開始。蹴る方向を決める':'練習を開始。蹴る方向を決める'}
+function begin(official,stage=null){if(g.modal)return;crowd.unlock();if(official)g.beginOfficial();else g.beginPractice(stage);view.reset();resetAudioCut();beep('click');show();get('announce').textContent=official?'公式戦を開始。蹴る方向を決める':'練習を開始。蹴る方向を決める';if(official)startStageIntro();else endStageIntro()}
+// Large stage title over the pitch before each official stage. The kick controls stay
+// inert until it finishes; a tap or Space/Enter skips it. Same-stage retries do not repeat it.
+const STAGE_INTRO=2.1,STAGE_INTRO_EXIT=.3;let introLeft=0;
+function startStageIntro(){
+ const last=g.round===OFFICIAL_STAGES.length;introLeft=STAGE_INTRO;
+ get('stageIntroNumber').textContent='STAGE '+g.round;get('stageIntroLabel').textContent=last?'FINAL STAGE':'OFFICIAL MATCH';
+ get('stageIntroInfo').textContent='ゴールまで '+g.s.distance.toFixed(1)+' m　／　壁 '+g.s.wall.length+' 人';
+ get('stageIntro').dataset.leaving='false';get('stageIntro').dataset.final=String(last);hidden('stageIntro',false);get('app').dataset.intro='true';get('deck').inert=true;
+ get('announce').textContent='ステージ '+g.round+(last?'、最終ステージ':'');
+}
+function endStageIntro(){
+ if(!introLeft&&get('stageIntro').hidden)return;
+ introLeft=0;hidden('stageIntro',true);get('app').dataset.intro='false';get('deck').inert=false;
+}
+function tickStageIntro(dt){
+ if(!introLeft||g.modal)return;introLeft=Math.max(0,introLeft-Math.min(dt,.1));
+ if(introLeft<=STAGE_INTRO_EXIT)get('stageIntro').dataset.leaving='true';
+ if(!introLeft)endStageIntro();
+}
+get('stageIntro').addEventListener('click',endStageIntro);
 function startMode(){begin(!driveDrill,driveDrill?0:null)}
 function startPractice(){const v=get('practiceChoice').value;begin(false,v==='random'||v===''?null:Number(v))}
 function goToTitle(){
+ endStageIntro();
  stopTouches();view.reset();touchDisc=null;shiftHeld=false;quitPending=false;g.modal=false;hidden('quitDialog',true);hidden('modal',true);
  if(driveDrill){
   driveDrill=false;get('start').textContent='公式戦を始める ⚽';get('officialNote').textContent='固定10ステージ ／ 各ステージ3回まで';
@@ -67,14 +88,14 @@ get('quitConfirm').addEventListener('click',()=>{if(quitPending)goToTitle()});
 get('start').addEventListener('click',startMode);get('practiceStart').addEventListener('click',startPractice);
 get('restartOfficial').addEventListener('click',()=>{
  if(g.phase!=='summary'||g.modal)return;
- if(g.defeated){if(g.continueOfficial()){crowd.unlock();view.reset();resetAudioCut();beep('click');show();get('announce').textContent='ステージ '+g.round+' から再開。残り3回、コンティニュー '+g.continues+'回。'}}
+ if(g.defeated){if(g.continueOfficial()){crowd.unlock();view.reset();resetAudioCut();beep('click');show();get('announce').textContent='ステージ '+g.round+' から再開。残り3回、コンティニュー '+g.continues+'回。';startStageIntro()}}
  else if(g.complete)begin(true)
 });get('summaryMenu').addEventListener('click',returnMenu);get('menu').addEventListener('click',returnMenu);
 get('practiceRepeat').addEventListener('click',()=>{if(g.repeatPractice()){resetAudioCut();beep('click');show()}});
 function beep(type){crowd.effect(type)}
 function resetAudioCut(){lastKick=false;lastHit=false;crowd.setPhase(g.phase,true)}
 function hidden(id,val){get(id).hidden=val}
-function show(){const p=g.phase,celebrating=p==='result'&&!!g.shot?.goal;crowd.setPhase(celebrating?'celebration':p);get('app').dataset.celebrating=String(celebrating);get('app').dataset.defeated=String(g.defeated);hidden('defeatBanner',!g.defeated);if(p!=='aim'){stopTouches();view.reset()}syncCameraMode();hidden('viewHome',p!=='aim'||!view.moved);get('app').dataset.phase=p;hidden('practiceTip',!driveDrill||g.official||g.practiceStage!==0||!['aim','contact','power'].includes(p));hidden('menu',p==='title'||p==='summary');hidden('summary',p!=='summary');hidden('matchHud',!g.official||p==='title'||p==='summary');
+function show(){const p=g.phase,celebrating=p==='result'&&!!g.shot?.goal;crowd.setPhase(celebrating||g.champion?'celebration':p);get('app').dataset.champion=String(g.champion);get('app').dataset.celebrating=String(celebrating);get('app').dataset.defeated=String(g.defeated);hidden('defeatBanner',!g.defeated);if(p!=='aim'){stopTouches();view.reset()}syncCameraMode();hidden('viewHome',p!=='aim'||!view.moved);get('app').dataset.phase=p;hidden('practiceTip',!driveDrill||g.official||g.practiceStage!==0||!['aim','contact','power'].includes(p));hidden('menu',p==='title'||p==='summary');hidden('summary',p!=='summary');hidden('matchHud',!g.official||p==='title'||p==='summary');
  hidden('intro',p!=='title');hidden('controls',!['aim','contact','power'].includes(p));
  for(let [id,ph] of [['aimPanel','aim'],['contactPanel','contact'],['powerPanel','power'],['watch','flight'],['replayPanel','replay'],['replayFlag','replay'],['outcome','result']])hidden(id,p!==ph);
  document.querySelectorAll('.steps span').forEach((e,i)=>{e.classList.toggle('live',i===['aim','contact','power'].indexOf(p));e.setAttribute('aria-current',i===['aim','contact','power'].indexOf(p)?'step':'false')});
@@ -95,7 +116,9 @@ function impact(){const live=(g.phase==='flight'||g.phase==='replay'||g.phase===
  hidden('event',!live);if(live){const e=RESULT[g.shot.kind];get('event').children[0].textContent=e[0];get('event').children[1].textContent=e[1]}}
 function updateReplay(){if(g.phase!=='replay')return;get('replayFill').style.width=(100*g.replayAge/g.replayDuration)+'%'}
 function updatePower(){if(g.phase!=='power')return;const n=Math.round(g.power*100);get('powerValue').textContent=n+'%';get('fill').style.width=n+'%';get('needle').style.left=n+'%'}
-function advance(){if(g.phase==='title'){startMode();return}crowd.unlock();const old=g.phase;if(!g.advance())return;if(g.phase==='flight'){resetAudioCut()}else{if(old==='replay'){crowd.cancelCheer()}beep('click')}show();if(old!==g.phase){get('announce').textContent=g.phase==='aim'?'蹴る方向を決める':g.phase==='contact'?'打点を選ぶ':g.phase==='power'?'パワーを止める':g.phase==='flight'?'シュート！':get('announce').textContent}}
+function advance(){if(g.phase==='title'){startMode();return}crowd.unlock();const old=g.phase,oldRound=g.round;if(!g.advance())return;if(g.phase==='flight'){resetAudioCut()}else{if(old==='replay'){crowd.cancelCheer()}beep('click')}show();if(old!==g.phase){get('announce').textContent=g.phase==='aim'?'蹴る方向を決める':g.phase==='contact'?'打点を選ぶ':g.phase==='power'?'パワーを止める':g.phase==='flight'?'シュート！':get('announce').textContent}
+ if(old==='result'&&g.phase==='aim'&&g.official&&g.round!==oldRound)startStageIntro();
+ if(old==='result'&&g.champion)beep('goal')}
 for(const id of ['aimOk','contactOk','shoot','again','skipReplay'])get(id).addEventListener('click',advance);
 function nextReplay(){crowd.unlock();if(g.nextReplayAngle()){resetAudioCut();show()}}
 function replayAgain(){crowd.unlock();if(g.replayAgain()){resetAudioCut();show()}}
@@ -132,6 +155,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Shift'){shiftHeld=true;if(ca
   }else if(['Escape','Enter',' '].includes(e.key)){e.preventDefault();help(false)}
   return
  }
+ if(introLeft){if(['Escape','Enter',' '].includes(e.key)&&e.target?.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)endStageIntro()}return}
  if(['SELECT','INPUT'].includes(e.target?.tagName))return;if(e.key===' '&&e.target?.tagName==='BUTTON')return;
  if(e.key===' '){e.preventDefault();if(!e.repeat){if(e.target?.id==='replayAgain')replayAgain();else if(e.target?.id==='nextReplay')nextReplay();else advance()}return}
  if(e.key==='Enter'&&e.target?.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)advance();return}
@@ -140,10 +164,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Shift'){shiftHeld=true;if(ca
  if(dx||dy){if(g.phase==='aim'){e.preventDefault();g.turn(g.aim+dx);g.pitch(g.elevation+dy);show()}if(g.phase==='contact'){e.preventDefault();g.hit(g.cx+dx*.08,g.cy+dy*.08);show()}}
 });
 document.addEventListener('keyup',e=>{if(e.key==='Shift'){shiftHeld=!!e.shiftKey;syncCameraMode()}});
-function frame(ms){const dt=Math.max(0,(ms-last)/1000),orig=g.phase,oldReplay=g.replayIndex;last=ms;if(!paused){g.tick(dt);if(g.phase!==orig||(g.phase==='replay'&&g.replayIndex!==oldReplay)){if(g.phase==='replay')resetAudioCut();show()}
+function frame(ms){const dt=Math.max(0,(ms-last)/1000),orig=g.phase,oldReplay=g.replayIndex;last=ms;if(!paused){tickStageIntro(dt);g.tick(dt);if(g.phase!==orig||(g.phase==='replay'&&g.replayIndex!==oldReplay)){if(g.phase==='replay')resetAudioCut();show()}
  if(g.phase==='replay'){updateReplay();impact()}if(g.phase==='power')updatePower();if(g.phase==='flight'||g.phase==='replay'){if(!lastKick&&g.displayAge>=KICK_TIME){lastKick=true;beep('kick')}if(!lastHit&&g.displayAge>=KICK_TIME+g.shot.end.t){lastHit=true;beep(g.shot.goal?'goal':'miss');impact()}}
  const title=g.phase==='title';if(title&&demoPlaying&&!g.modal)titleDemo.tick(dt);
- const celebrating=g.phase==='result'&&!!g.shot?.goal,livePose=(title?demoPlaying:!['result','summary'].includes(g.phase)||celebrating||g.defeated)&&!g.modal;const interval=title?1000/(scene.gpu?45:30):(g.phase==='flight'||g.phase==='replay'||((celebrating||g.defeated)&&scene.gpu))?1000/60:(celebrating||g.defeated)?1000/30:1000/24;if(dirty||(livePose&&ms-lastPaint>=interval-.75)){scene.render(title?titleDemo.state:g,ms/1000,view);monitor.draw(g);dirty=false;lastPaint=ms}}
+ const celebrating=g.phase==='result'&&!!g.shot?.goal,cinematic=g.defeated||g.champion,livePose=(title?demoPlaying:!['result','summary'].includes(g.phase)||celebrating||cinematic)&&!g.modal;const interval=title?1000/(scene.gpu?45:30):(g.phase==='flight'||g.phase==='replay'||((celebrating||cinematic)&&scene.gpu))?1000/60:(celebrating||cinematic)?1000/30:1000/24;if(dirty||(livePose&&ms-lastPaint>=interval-.75)){scene.render(title?titleDemo.state:g,ms/1000,view);monitor.draw(g);dirty=false;lastPaint=ms}}
  requestAnimationFrame(frame)}
 document.addEventListener('visibilitychange',()=>{paused=document.hidden;crowd.setVisible(!paused);if(paused){shiftHeld=false;stopTouches()}last=performance.now();dirty=true});
 window.addEventListener('blur',()=>{shiftHeld=false;stopTouches()});window.addEventListener('resize',()=>{stopTouches();dirty=true});if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>dirty=true).observe(field);show();requestAnimationFrame(frame);

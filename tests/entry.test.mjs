@@ -29,7 +29,7 @@ for(const [ww,hh]of [[320,320],[390,480],[1000,530]])test('entry input loop: '+w
  setAim(0);E.aimOk.fire('click');hit(0,-.2);E.contactOk.fire('click');power();assert.equal(E.resultTitle.textContent,'壁に当たった');assert.equal(E.again.textContent,'再挑戦');E.again.fire('click');assert.equal(E.situation.textContent,original);assert.ok(E.counter.textContent.includes('2'));assert.ok(E.info.textContent.includes('前回'));
  setAim(6);assert.match(E.aimOut.textContent,/右 6/);E.aimOk.fire('click');hit(-.4,-.2);assert.ok(E.contactOut.textContent.includes('右に曲がる'));E.contactOk.fire('click');
  assert.equal(E.lastPower.hidden,false);E.help.fire('click');let pausedPower=E.powerValue.textContent;frame(24);assert.equal(E.powerValue.textContent,pausedPower);E.dismiss.fire('click');power();assert.equal(E.resultTitle.textContent,'ゴール！');assert.ok(E.again.textContent.includes('次'));E.again.fire('click');assert.notEqual(E.situation.textContent,original);assert.match(E.sceneName.textContent,/02/);assert.ok(E.counter.textContent.includes('1'));
- keys('ArrowLeft');assert.match(E.aimOut.textContent,/左 1/);keys(' ');assert.equal(E.app.dataset.phase,'contact');keys('ArrowDown');keys('Escape');assert.equal(E.app.dataset.phase,'aim');assert.ok(n.draw>3);assert.ok(n.inputs>=12);
+ E.stageIntro.fire('click');keys('ArrowLeft');assert.match(E.aimOut.textContent,/左 1/);keys(' ');assert.equal(E.app.dataset.phase,'contact');keys('ArrowDown');keys('Escape');assert.equal(E.app.dataset.phase,'aim');assert.ok(n.draw>3);assert.ok(n.inputs>=12);
 });
 test('entry replay of reported v2 false goal shows SAVED and offers same setup, not next round',async()=>{
  // The reported shot belongs to the seed-0 layout, so use random practice (crypto is fixed to 0).
@@ -247,4 +247,19 @@ test('official continue from stage 2 preserves stage 1 goal and replay, total sh
  assert.equal(E.stageMark1.textContent,'× 6本');assert.equal(E.summaryRate.textContent,'14.3%');
  E.restartOfficial.fire('click');assert.equal(E.app.dataset.phase,'aim');assert.equal(E.stageHud.textContent,'STAGE 02 / 10');good(8,.8);
  assert.equal(E.stageHud.textContent,'STAGE 03 / 10');
+});
+
+test('stage title: shown big at each official stage start, controls wait, retry does not repeat it, keys and exit clear it',async()=>{
+ const {map:E,frame,keys}=await boot(390,480,'stage-intro');
+ E.start.fire('click');assert.equal(E.stageIntro.hidden,false);assert.equal(E.stageIntroNumber.textContent,'STAGE 1');assert.match(E.stageIntroInfo.textContent,/18\.5 m.*壁 3 人/);assert.equal(E.deck.inert,true);
+ keys('ArrowRight');assert.equal(E.aimOut.textContent,'正面 0°','arrow keys wait for the title');
+ E.help.fire('click');frame(600);assert.equal(E.stageIntro.hidden,false,'help pauses it');E.dismiss.fire('click');
+ frame(200);assert.equal(E.stageIntro.hidden,false);frame(80);assert.equal(E.stageIntro.hidden,true);assert.equal(E.deck.inert,false);
+ const shoot=(aim,pitch,cx,cy,power)=>{E.aimSlider.value=aim;E.aimSlider.fire('input');E.pitchSlider.value=pitch;E.pitchSlider.fire('input');E.aimOk.fire('click');const z=E.disc.getBoundingClientRect().width;E.disc.fire('pointerdown',{clientX:z*(.5+.46*cx),clientY:z*(.5-.46*cy)});E.disc.fire('pointerup');E.contactOk.fire('click');for(let i=0;i<160&&parseInt(E.powerValue.textContent)<power;i++)frame();E.shoot.fire('click');for(let i=0;i<600&&E.app.dataset.phase==='flight';i++)frame()};
+ shoot(0,3,0,0,5);assert.equal(E.app.dataset.phase,'result');E.again.fire('click');assert.equal(E.stageIntro.hidden,true,'same-stage retry goes straight to aiming');
+ shoot(-7,23,0,.85,64);E.skipReplay.fire('click');E.again.fire('click');assert.equal(E.stageIntro.hidden,false);assert.equal(E.stageIntroNumber.textContent,'STAGE 2');
+ keys(' ');assert.equal(E.stageIntro.hidden,true);assert.equal(E.app.dataset.phase,'aim','Space only skips the title');
+ for(let i=0;i<3;i++){shoot(0,3,0,0,5);if(i<2)E.again.fire('click')}E.restartOfficial.fire('click');assert.equal(E.stageIntro.hidden,false);assert.equal(E.stageIntroNumber.textContent,'STAGE 2');
+ E.menu.fire('click');E.quitConfirm.fire('click');assert.equal(E.app.dataset.phase,'title');assert.equal(E.stageIntro.hidden,true);assert.equal(E.deck.inert,false);
+ E.practiceChoice.value='4';E.practiceStart.fire('click');assert.equal(E.stageIntro.hidden,true,'practice starts immediately');
 });

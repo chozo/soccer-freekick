@@ -10,7 +10,7 @@ export const REPLAY_ANGLES=[
  {id:'side',label:'サイド',description:'ピッチの低い位置から、壁越えと落下を追う。'}
 ];
 export class Game{
- constructor(seed){this.initialSeed=seed>>>0;this.seed=this.initialSeed;this.mode='practice';this.practiceStage=null;this.shots=0;this.continues=0;this.records=[];this.summaryReplay=null;this.round=1;this.goals=0;this.tries=1;this.s=scenario(this.seed);this.phase='title';this.clearAim();this.prev=null;this.shot=null;this.age=0;this.replayAge=0;this.replayIndex=0;this.celebrationAge=0;this.defeatAge=0;this.clock=0;this.modal=false;this.trace=true}
+ constructor(seed){this.initialSeed=seed>>>0;this.seed=this.initialSeed;this.mode='practice';this.practiceStage=null;this.shots=0;this.continues=0;this.records=[];this.summaryReplay=null;this.round=1;this.goals=0;this.tries=1;this.s=scenario(this.seed);this.phase='title';this.clearAim();this.prev=null;this.shot=null;this.age=0;this.replayAge=0;this.replayIndex=0;this.celebrationAge=0;this.defeatAge=0;this.championAge=0;this.clock=0;this.modal=false;this.trace=true}
  clearAim(){this.aim=0;this.cx=0;this.cy=0;this.elevation=START_ELEVATION;this.power=0}
  start(){if(this.phase==='title')this.phase='aim'}
  resetRun(mode,stage=null){
@@ -20,11 +20,12 @@ export class Game{
  }
  beginOfficial(){this.resetRun('official')}
  beginPractice(stage=null){this.resetRun('practice',stage)}
- resetShot(){this.age=0;this.replayAge=0;this.replayIndex=0;this.celebrationAge=0;this.defeatAge=0;this.shot=null;this.kick=null;this.clock=0;this.power=0}
+ resetShot(){this.age=0;this.replayAge=0;this.replayIndex=0;this.celebrationAge=0;this.defeatAge=0;this.championAge=0;this.shot=null;this.kick=null;this.clock=0;this.power=0}
  menu(){this.resetRun('practice');this.phase='title'}
  get official(){return this.mode==='official'}
  get remaining(){return this.official?Math.max(0,MAX_TRIES-this.tries+(this.phase==='aim'||this.phase==='contact'||this.phase==='power'?1:0)):Infinity}
  get complete(){return this.official&&this.goals===OFFICIAL_STAGES.length}
+ get champion(){return this.phase==='summary'&&this.complete}
  get defeated(){return this.phase==='summary'&&this.official&&!this.complete&&!!this.shot&&!this.shot.goal&&this.tries>=MAX_TRIES}
  // A continuation replenishes only the current stage's three-shot allowance.
  // Preserve the entire match history and the last failed trajectory for correction.
@@ -86,7 +87,7 @@ export class Game{
  if(this.phase==='power'){this.clock+=dt;this.power=powerAt(this.clock)}
  if(this.phase==='flight'){this.age=Math.min(this.age+dt,KICK_TIME+this.shot.end.t+1.13);if(this.age>=KICK_TIME+this.shot.end.t+1.13){
   this.recordShot();if(this.shot.goal)this.startReplay();else if(this.terminal){this.defeatAge=0;this.phase='summary'}else this.showResult();
- }}else if(this.phase==='replay'){this.replayAge=Math.min(this.replayAge+dt*REPLAY_SPEED,this.replayDuration);if(this.replayAge>=this.replayDuration)this.nextReplayAngle()}else if(this.phase==='result'&&this.shot?.goal){this.celebrationAge+=dt}else if(this.defeated){this.defeatAge+=dt}
+ }}else if(this.phase==='replay'){this.replayAge=Math.min(this.replayAge+dt*REPLAY_SPEED,this.replayDuration);if(this.replayAge>=this.replayDuration)this.nextReplayAngle()}else if(this.phase==='result'&&this.shot?.goal){this.celebrationAge+=dt}else if(this.defeated){this.defeatAge+=dt}else if(this.champion){this.championAge+=dt}
  }
  get displayAge(){return this.phase==='replay'?this.replayAge:this.age}
 }
