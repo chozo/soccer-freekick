@@ -1,0 +1,6 @@
+Goal cheer (goal-cheer-v15.wav)
+"19 Football Crowd - Reaction To Goal.flac" by D.jones
+Source: https://freesound.org/people/D.jones/sounds/528799/
+License: CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
+Modified: excerpt at 4.1–10.3 s, filtering, peak softening, stereo resampling, fade.
+No music added. Stadium.wav is original procedural ambience.
