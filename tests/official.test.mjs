@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {Game,OFFICIAL_SEEDS,stageScenario} from '../dist/game.mjs';
-import {simulate,scenario} from '../dist/physics.mjs';
+import {Game,OFFICIAL_SEEDS,stageScenario} from '../src/game.mjs';
+import {simulate,scenario} from '../src/physics.mjs';
 const good=[
  [-7,23,0,.85,.64],[8,23,0,.8,.64],[-7,23,0,.8,.64],[2,19,-.6,.4,.64],[-7,13,-.6,.4,.64],
  [-7,19,0,.8,.88],[-7,19,0,.8,.88],[-7,13,-.6,.4,.64],[8,23,0,.8,.64],[8,23,0,.8,.64]

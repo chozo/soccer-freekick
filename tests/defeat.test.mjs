@@ -1,8 +1,8 @@
 import test from'node:test';import assert from'node:assert/strict';
-import{Game}from'../dist/game.mjs';import{scenario,simulate}from'../dist/physics.mjs';
-import{defeatRig,sub,add,mul,len,norm}from'../dist/motion.mjs';
-import{defeatCamera,aftermath}from'../dist/scene.mjs';
-import{buildFrameMeshes}from'../dist/stadium3d.mjs';
+import{Game}from'../src/game.mjs';import{scenario,simulate}from'../src/physics.mjs';
+import{defeatRig,sub,add,mul,len,norm}from'../src/motion.mjs';
+import{defeatCamera,aftermath}from'../src/scene.mjs';
+import{buildFrameMeshes}from'../src/stadium3d.mjs';
 const d=(a,b)=>len(sub(a,b));
 const kick=(g,good=false)=>{g.turn(good?-7:0);g.pitch(good?23:3);g.advance();g.hit(0,good?.85:0);g.advance();g.power=good?.64:.1;g.advance();while(g.phase==='flight')g.tick(.05);assert.equal(g.shot.goal,good);return g.shot};
 test('only a third official miss starts defeat orbit, then restarting clears its state',()=>{

@@ -1,5 +1,5 @@
-import{KICK_TIME,RUNUP}from'../dist/kinematics.mjs';
-import test from 'node:test';import assert from'node:assert/strict';import {Game}from'../dist/game.mjs';
+import{KICK_TIME,RUNUP}from'../src/kinematics.mjs';
+import test from 'node:test';import assert from'node:assert/strict';import {Game}from'../src/game.mjs';
 function setup(){let g=new Game(0);g.advance();g.turn(0);g.advance();g.hit(0,-.2);g.advance();return g}
 function stop(g,percent){for(let i=0;i<500&&g.power<percent;i++)g.tick(1/240);g.advance()}
 function land(g,fps=60){for(let i=0;i<4000&&['flight','replay'].includes(g.phase);i++)g.tick(1/fps);assert.equal(g.phase,'result')}

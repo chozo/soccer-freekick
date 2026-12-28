@@ -1,6 +1,6 @@
-import{KICK_TIME,RUNUP}from'../dist/kinematics.mjs';
-import {keeperCapsules,capsuleDistance}from'../dist/save.mjs';import test from'node:test';import assert from'node:assert/strict';
-import{skeleton,sub,len,KICKER_BUILD}from'../dist/motion.mjs';import{scenario,simulate,wallRise,R}from'../dist/physics.mjs';
+import{KICK_TIME,RUNUP}from'../src/kinematics.mjs';
+import {keeperCapsules,capsuleDistance}from'../src/save.mjs';import test from'node:test';import assert from'node:assert/strict';
+import{skeleton,sub,len,KICKER_BUILD}from'../src/motion.mjs';import{scenario,simulate,wallRise,R}from'../src/physics.mjs';
 const s=scenario(0),dist=(a,b)=>len(sub(a,b)),goal=simulate(s,{aim:-8,cx:0,cy:-.35,power:.58}),wall=simulate(s,{aim:0,cx:0,cy:-.20,power:.73});
 const kicker=(a,aim=0,shot=goal)=>skeleton({s,role:'kicker',age:a+RUNUP,t:Math.max(0,a-.60),active:true,aim,shot});
 test('right boot swings from behind, reaches the ball surface exactly as play releases it, then rises past it',()=>{

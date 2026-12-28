@@ -1,7 +1,7 @@
 import test from'node:test';import assert from'node:assert/strict';
-import{Game}from'../dist/game.mjs';import{scenario,simulate,R}from'../dist/physics.mjs';
-import{celebrationRig,sub,len}from'../dist/motion.mjs';import{celebrationCamera}from'../dist/scene.mjs';
-import{buildFrameMeshes}from'../dist/stadium3d.mjs';
+import{Game}from'../src/game.mjs';import{scenario,simulate,R}from'../src/physics.mjs';
+import{celebrationRig,sub,len}from'../src/motion.mjs';import{celebrationCamera}from'../src/scene.mjs';
+import{buildFrameMeshes}from'../src/stadium3d.mjs';
 const rig=(s,t)=>celebrationRig(s,t),dist=(a,b)=>len(sub(a,b));
 const tick=(g,phase)=>{for(let i=0;i<6000&&g.phase!==phase;i++)g.tick(1/120);assert.equal(g.phase,phase)};
 const kick=(good=true)=>{let g=new Game(0);g.start();if(good){g.turn(-7);g.pitch(23)}g.advance();g.hit(0,good?.85:-.2);g.advance();g.power=good?.64:.73;g.advance();assert.equal(g.shot.goal,good);return g};

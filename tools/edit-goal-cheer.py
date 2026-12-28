@@ -29,4 +29,4 @@ x*=env[:,None]
 x*=.19/np.sqrt(np.mean(x*x))
 x=.91*np.tanh(x/.91)
 x[0]=0;x[-1]=0
-wavfile.write(Path('dist/sounds/goal-cheer-v15.wav'),sr,np.int16(x*32767))
+wavfile.write(Path('assets/sounds/goal-cheer-v15.wav'),sr,np.int16(x*32767))

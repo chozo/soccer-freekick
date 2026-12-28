@@ -7,7 +7,7 @@ from scipy.io import wavfile
 
 SR=24000
 rng=np.random.default_rng(20261227)
-OUT=Path('dist/sounds'); OUT.mkdir(parents=True,exist_ok=True)
+OUT=Path('assets/sounds'); OUT.mkdir(parents=True,exist_ok=True)
 
 def colored(n, low, high):
     z=signal.sosfilt(signal.butter(2,[low,high],fs=SR,btype='bandpass',output='sos'),rng.normal(size=n))

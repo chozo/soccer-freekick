@@ -2,26 +2,40 @@
 
 夜のスタジアムで直接フリーキックを蹴る、スマホ・PC向けの3Dブラウザゲーム。狙う方向・打ち出し角、打点による回転、パワーを操作し、壁とGKを攻略する。開発元の試遊版 v28（2026年12月27日）のソース一式を、Mac mini / Claude Codeで継続開発できる状態で引き継いだもの。GitHub上は非公開。
 
+公開URL：<https://game.chozo.net/soccer-freekick/>
+
 ## Mac mini で開発を再開する
 
-必要環境：Git、Python 3、Node.js 22以上、WebGL 2対応のブラウザ（Safari / Chrome）。ゲーム本体にはnpm依存・ビルド・外部API・CDN・環境変数・APIキーは不要。静的配信だけで動く。
+必要環境：Git、Node.js 22以上、WebGL 2対応のブラウザ（Safari / Chrome）。ゲーム本体と開発サーバーは npm 依存・外部API・CDN・APIキーなしで動く。`npm install` が必要なのはブラウザの自動確認（`npm run e2e`）だけ。
 
 ```sh
 git clone https://github.com/chozo/soccer-freekick.git
 cd soccer-freekick
-python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+npm run dev
 ```
 
-ブラウザで http://127.0.0.1:8000/ を開く。停止は Ctrl+C。別ターミナルで `claude` を起動する（Claude Codeは導入済みを想定）。GitHub clone 時は自身のGitHub認証を使う。iPhoneから同じネットワーク上で試す場合は、信頼できるLAN内で `--bind 0.0.0.0` に変更し、MacのLAN IPアドレスの8000番を開く。公開サーバーにはしない。
+ブラウザで http://127.0.0.1:8080/ を開く。停止は Ctrl+C。ポートは `PORT=8090 npm run dev` のように変えられる。iPhoneから同じネットワーク上で試す場合は、信頼できるLAN内で `HOST=0.0.0.0 npm run dev` とし、MacのLAN IPアドレスの8080番を開く。公開サーバーにはしない。
 
 ```sh
-node --version
-node --test tests/*.test.mjs
-# 公式戦・コンティニューだけを確認
-node --test tests/official.test.mjs
+npm test                                # 全テスト
+node --test tests/official.test.mjs     # 公式戦・コンティニューだけ
+npm run build                           # dist/soccer-freekick/ に配信用ファイルを生成
+npm install && npm run e2e              # ビルドして、インストール済みのChromeで操作を確認
 ```
 
-実装の変更は `dist/` に直接行う（生成物ではなく、このディレクトリが実際のソース）。静的ホストへ出す場合は `dist/` の全ファイルを相対パスを保って配置する。公開は別途判断し、リポジトリやホスティングの公開範囲を勝手に変えない。
+実装の変更は `index.html`・`src/`・`assets/`・`public/` に行う。`dist/` はビルドのたびに作り直す生成物（Git管理外）なので直接編集しない。静的ホストへ出す場合は `dist/soccer-freekick/` の全ファイルを相対パスを保って配置する。リポジトリやホスティングの公開範囲を勝手に変えない。
+
+## 公開（Cloudflare Workers）
+
+公開URLは <https://game.chozo.net/soccer-freekick/>。Worker 名は `soccer-freekick` で、`game.chozo.net/soccer-freekick` と `game.chozo.net/soccer-freekick/*` のルートだけを受け持つ（workers.dev は使わない）。設定は `wrangler.jsonc`。GitHub への push では配信されない。
+
+```sh
+npm install
+npm run deploy                                                       # dist/ を作り直して公開
+E2E_URL=https://game.chozo.net/soccer-freekick/ node tools/e2e.mjs   # 公開版をChromeで確認
+```
+
+2026-12-28 に初めて公開し、公開URLの全21ファイルがビルドと一致すること、練習のシュートから再挑戦までと公式戦の開始・中断が動くことを、PCのChrome（ヘッドレス、3サイズ）で確認した。実機のスマホと音は未確認。
 
 ## 現在のルール・操作
 
@@ -36,28 +50,31 @@ node --test tests/official.test.mjs
 
 ### 攻略・再現用の入力
 
-練習ステージ1（または [壁越え練習](http://127.0.0.1:8000/#drive)）で、左7°、高さ23°、上打点約80〜85%、パワー約64%のドライブが壁を越えてゴールする。タイミングの確認に使う。全10公式配置は実際の物理判定でゴール可能。
+練習ステージ1（または [壁越え練習](http://127.0.0.1:8080/#drive)）で、左7°、高さ23°、上打点約80〜85%、パワー約64%のドライブが壁を越えてゴールする。タイミングの確認に使う。全10公式配置は実際の物理判定でゴール可能。
 
 ## ソース構成
 
 | ファイル | 役割 |
 |---|---|
-| `dist/index.html`, `style.css` | レスポンシブ画面、タイトル、操作、結果・リプレイ |
-| `dist/main.mjs` | DOM入力・描画ループ・音・各画面の接続 |
-| `dist/game.mjs` | ステージ進行、練習、試行、コンティニュー、成績、リプレイ |
-| `dist/physics.mjs`, `kinematics.mjs` | 固定刻み180Hzの弾道、風ではなく回転・空力・重力、壁と枠、キック時刻 |
-| `dist/keeper-brain.mjs`, `save.mjs` | GKの追視・予測・反応、実際の3D接触によるセーブ判定 |
-| `dist/motion.mjs`, `athlete.mjs` | 骨格・2リンクIK・固定長の四肢、細身の選手モデルとモーション |
-| `dist/stadium3d.mjs`, `scene.mjs`, `goal-net.mjs` | WebGL2描画とCanvas互換表示、スタジアム、カメラ、ネット |
-| `dist/inspection.mjs`, `title-demo.mjs` | 視点操作、プレイ状態と分離したタイトルデモ |
-| `dist/crowd-audio.mjs`, `dist/sounds/` | 声援の再生制御、音声素材、クレジット |
+| `index.html`, `src/style.css` | レスポンシブ画面、タイトル、操作、結果・リプレイ |
+| `src/main.mjs` | DOM入力・描画ループ・音・各画面の接続 |
+| `src/game.mjs` | ステージ進行、練習、試行、コンティニュー、成績、リプレイ |
+| `src/physics.mjs`, `kinematics.mjs` | 固定刻み180Hzの弾道、風ではなく回転・空力・重力、壁と枠、キック時刻 |
+| `src/keeper-brain.mjs`, `save.mjs` | GKの追視・予測・反応、実際の3D接触によるセーブ判定 |
+| `src/motion.mjs`, `athlete.mjs` | 骨格・2リンクIK・固定長の四肢、細身の選手モデルとモーション |
+| `src/stadium3d.mjs`, `scene.mjs`, `goal-net.mjs` | WebGL2描画とCanvas互換表示、スタジアム、カメラ、ネット |
+| `src/inspection.mjs`, `title-demo.mjs` | 視点操作、プレイ状態と分離したタイトルデモ |
+| `src/crowd-audio.mjs`, `assets/sounds/` | 声援の再生制御、音声素材、クレジット |
+| `public/` | 出力フォルダの直下に置くファイルの原本。`favicon.svg`（サッカーボール）と `ogp.png`（SNS共有用、1200×630） |
 | `tests/` | 物理・判定・モーション・画角・リプレイ・成績・入力・描画・音の回帰テスト |
-| `tools/` | 音声素材の加工・生成スクリプト（通常開発では不要） |
-| `docs/CHANGELOG.md` | 旧READMEに記録していたv1〜v27の実装・調整履歴（当時の仕様も含む） |
+| `tools/serve.mjs`, `build-dist.mjs`, `e2e.mjs` | 開発サーバー、`dist/` の生成、Chromeでの操作確認 |
+| `tools/ogp/make-ogp.mjs` | `npm run ogp` で `public/ogp.png` を作り直す。背景は実際のゲーム描画（要 `npm install`、Chrome、macOSのヒラギノ書体） |
+| `tools/*.py` | 音声素材の加工・生成スクリプト（通常開発では不要） |
+| `docs/CHANGELOG.md` | 旧READMEに記録していたv1〜v27の実装・調整履歴（当時の仕様も含む。文中の `dist/` は現在の `src/` などにあたる） |
 
 ## Claude Codeへの引き継ぎ
 
-1. 最初に本README、`dist/game.mjs`、`dist/main.mjs`、関連するテストを読む。詳細な変更履歴は docs/CHANGELOG.md。
+1. 最初に本README、`src/game.mjs`、`src/main.mjs`、関連するテストを読む。詳細な変更履歴は docs/CHANGELOG.md。
 2. **現行挙動を維持**し、依頼された箇所だけ変更する。ゲーム性は弾道とGKの実接触、入力精度、再挑戦による学習で成立させる。見た目だけで成功/失敗を決めない。固定ステージをランダム化しない。コンティニューで既クリア成績や失敗本数を消さない。
 3. 変更ごとに関連テスト → 全テスト → ブラウザ操作で確認。必要に応じて新しいテストを足す。狭い縦持ち画面の操作性、WebGL2/Canvas両方、実機タッチと音は別々に確認する。
 4. READMEには実装済み仕様、既知の制約、確認済み端末と未確認項目を更新する。GitHubへのコミット・公開はユーザーの指示に従う。
@@ -73,10 +90,12 @@ node --test tests/official.test.mjs
 
 ## 音声素材・ライセンス
 
-`dist/sounds/CREDITS.txt` を参照。ゴール歓声は D.jones 氏のCC0 1.0フィールド録音の加工素材。スタジアムの通常声援は独自の手続き生成。音楽は追加していない。WAVを同梱しているため追加取得は不要。音を再生成する場合のみPythonのnumpy/scipyと、ゴール素材の加工にはffmpegおよび元録音が必要。既存のゴール歓声を誤って置換しないこと。ソースの公開ライセンスは未設定。
+`assets/sounds/CREDITS.txt` を参照。ゴール歓声は D.jones 氏のCC0 1.0フィールド録音の加工素材。スタジアムの通常声援は独自の手続き生成。音楽は追加していない。WAVを同梱しているため追加取得は不要。音を再生成する場合のみPythonのnumpy/scipyと、ゴール素材の加工にはffmpegおよび元録音が必要。既存のゴール歓声を誤って置換しないこと。ソースの公開ライセンスは未設定。
 
 ## 引き継ぎ版
 
 - 2026-12-27 試遊 v28：通常シュート失敗時の主ボタンを「再挑戦」に短縮。ゲームオーバーの「同じステージから再開」やその他ゲーム機能は変更なし。
 - 元ソースの基準コミット：`ec68ecc70f3916a8ce3dffa64863d54ea82e3f90`。
 - このリポジトリでは試遊用ホスティングの固有設定を除外し、静的ソース・音声・テスト・開発補助スクリプトを移した。ゲーム本体はv28と同一。
+- 2026-12-28 フォルダ構成を他のゲームとそろえた。`dist/` に直接置いていたソースを `index.html`・`src/`・`assets/sounds/`・`public/` に分け、`dist/` を生成物にした。変更は参照パスだけで、ゲームの挙動はv28のまま。
+- 2026-12-28 ファビコンをサッカーボールに変更し、OGP画像とメタタグを追加。メタタグのURLは `https://game.chozo.net/soccer-freekick/`。公開先を変える場合は `index.html` と `tools/ogp/make-ogp.mjs` も直す。

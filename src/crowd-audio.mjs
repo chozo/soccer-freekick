@@ -4,7 +4,7 @@ export class CrowdAudio {
  constructor({Context=globalThis.window?.AudioContext||globalThis.window?.webkitAudioContext,read=url=>fetch(url).then(r=>{if(!r.ok)throw Error('audio asset');return r.arrayBuffer()})}={}){
   this.Context=Context;this.enabled=true;this.visible=true;this.phase='title';this.ctx=null;this.loop=null;this.cheer=null;this.buffers={};this.pending=null;this.generation=0;
   // Fetch ahead of the first tap; decoding waits for a context. Failure leaves the game playable.
-  this.assets=Context?Promise.allSettled(['stadium','goal'].map(async k=>[k,await read(new URL('./sounds/'+(k==='goal'?'goal-cheer-v15':k)+'.wav',import.meta.url))])):null;
+  this.assets=Context?Promise.allSettled(['stadium','goal'].map(async k=>[k,await read(new URL('../assets/sounds/'+(k==='goal'?'goal-cheer-v15':k)+'.wav',import.meta.url))])):null;
  }
  unlock(){
   if(!this.enabled||!this.visible||!this.Context)return;

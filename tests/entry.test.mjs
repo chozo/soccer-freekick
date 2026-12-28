@@ -1,9 +1,9 @@
 import{FakeAudioContext,soundBytes}from'./audio-fixture.mjs';
-import{KICK_TIME,RUNUP}from'../dist/kinematics.mjs';
+import{KICK_TIME,RUNUP}from'../src/kinematics.mjs';
 // Entry-level integration through the shipped HTML ids, actual pointer/click handlers,
 // RAF/clock, and 3D renderer (canvas draw calls recorded, not substituted game logic).
 import test from'node:test';import assert from'node:assert/strict';import{readFileSync}from'node:fs';
-const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const shadow=()=>({addColorStop(){}});
 async function boot(width,height,tag,withAudio=false,hash=null){
  const map={},listeners={},loop=[],steps=[],n={draw:0,inputs:0};let ms=performance.now();
@@ -17,7 +17,7 @@ async function boot(width,height,tag,withAudio=false,hash=null){
  const oldFetch=globalThis.fetch;if(withAudio){window.AudioContext=FakeAudioContext;globalThis.fetch=async url=>({ok:true,arrayBuffer:async()=>soundBytes(url)});}
  const old=globalThis.crypto;Object.defineProperty(globalThis,'crypto',{configurable:true,value:{getRandomValues(a){a[0]=0;return a}}});
  const oldLocation=Object.getOwnPropertyDescriptor(globalThis,'location');if(hash!==null)Object.defineProperty(globalThis,'location',{configurable:true,value:{hash,pathname:'/',search:''}});
- try{await import('../dist/main.mjs?test='+tag)}finally{Object.defineProperty(globalThis,'crypto',{configurable:true,value:old});globalThis.fetch=oldFetch;if(hash!==null){if(oldLocation)Object.defineProperty(globalThis,'location',oldLocation);else delete globalThis.location}}
+ try{await import('../src/main.mjs?test='+tag)}finally{Object.defineProperty(globalThis,'crypto',{configurable:true,value:old});globalThis.fetch=oldFetch;if(hash!==null){if(oldLocation)Object.defineProperty(globalThis,'location',oldLocation);else delete globalThis.location}}
  const frame=(n=1)=>{for(let i=0;i<n;i++){ms+=1000/120;assert.equal(loop.length,1);loop.shift()(ms)}};
  return {map,frame,n,listeners,keys:(key)=>listeners.keydown({key,target:map.field,preventDefault(){}})}
 }

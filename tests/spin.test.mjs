@@ -1,6 +1,6 @@
 import test from'node:test';import assert from'node:assert/strict';
-import {scenario,simulate,initialVelocity,pointAt,R,H,wallRise} from '../dist/physics.mjs';
-import {Game,bendArrow,describeContact} from '../dist/game.mjs';
+import {scenario,simulate,initialVelocity,pointAt,R,H,wallRise} from '../src/physics.mjs';
+import {Game,bendArrow,describeContact} from '../src/game.mjs';
 const s=scenario(0),base={aim:-7,elevation:23,cx:0,cy:.85,power:.64};
 const plane=p=>(p.x-s.bx)*s.nx+(p.z-s.bz)*s.nz;
 function wallPoint(q){const pp=q.points;let i=pp.findIndex(x=>plane(x)>=9.15);const a=pp[i-1],b=pp[i];return pointAt(q,a.t+(b.t-a.t)*(9.15-plane(a))/(plane(b)-plane(a)))}

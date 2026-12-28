@@ -1,6 +1,6 @@
-import {keeperIntent,PUSH} from '../dist/keeper-brain.mjs';
+import {keeperIntent,PUSH} from '../src/keeper-brain.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';
-import {scenario,contact,simulate,pointAt,direction,initialVelocity,wallRise,powerAt,RESULT,H,W,R} from '../dist/physics.mjs';
+import {scenario,contact,simulate,pointAt,direction,initialVelocity,wallRise,powerAt,RESULT,H,W,R} from '../src/physics.mjs';
 const kick=(aim,cx,cy,power)=>({aim,cx,cy,power});
 test('same seed fully reproduces ball, wall, keeper; new seeds offer real variety',()=>{
  const cases=new Set(),counts=new Set(),sides=new Set();for(let i=0;i<90;i++){let s=scenario(i);assert.deepEqual(s,scenario(i));cases.add([s.bx,s.bz,s.wall.length].join());counts.add(s.wall.length);sides.add(s.side);

@@ -1,9 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import{stadium,buildFrameMeshes,Mesh}from'../dist/stadium3d.mjs';
-import{shotCamera,replayCamera,aftermath}from'../dist/scene.mjs';
-import{skeleton,sub,len}from'../dist/motion.mjs';
-import{torsoTransform,paintAthlete}from'../dist/athlete.mjs';import{scenario,simulate,pointAt,R}from'../dist/physics.mjs';
-import{KICK_TIME}from'../dist/kinematics.mjs';
+import{stadium,buildFrameMeshes,Mesh}from'../src/stadium3d.mjs';
+import{shotCamera,replayCamera,aftermath}from'../src/scene.mjs';
+import{skeleton,sub,len}from'../src/motion.mjs';
+import{torsoTransform,paintAthlete}from'../src/athlete.mjs';import{scenario,simulate,pointAt,R}from'../src/physics.mjs';
+import{KICK_TIME}from'../src/kinematics.mjs';
 function check(m){
  assert.ok(m.n>0&&m.ni>0);assert.equal(m.ni%3,0);
  for(let i=0;i<m.n*11;i++)assert.ok(Number.isFinite(m.v[i]),'every vertex attribute is finite');

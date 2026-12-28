@@ -1,4 +1,4 @@
-import test from'node:test';import assert from'node:assert/strict';import{shotCamera}from'../dist/scene.mjs';import{scenario,simulate,W,H}from'../dist/physics.mjs';import{readFileSync}from'node:fs';
+import test from'node:test';import assert from'node:assert/strict';import{shotCamera}from'../src/scene.mjs';import{scenario,simulate,W,H}from'../src/physics.mjs';import{readFileSync}from'node:fs';
 test('phone flight and outcome frame both uprights across angles; wall block stays in front of camera',()=>{
  for(const [w,h]of [[320,310],[320,345],[390,475],[390,525],[390,582]])for(let i=0;i<40;i++){
  const s=scenario(i);
@@ -12,7 +12,7 @@ test('phone flight and outcome frame both uprights across angles; wall block sta
  const c=shotCamera(s,null,'title',w,h,0),p=c.p([s.bx,.11,s.bz]);assert.ok(p&&p[1]>90&&p[1]<h-10,'ball away from top phone HUD and panel edge');
  }
 });
-test('distance HUD moves off the field on small setup screens and is absent during shot outcomes',()=>{const css=readFileSync(new URL('../dist/style.css',import.meta.url),'utf8');assert.match(css,/\[data-phase="result"\]\) #sceneCaption\{display:none/);assert.match(css,/orientation:portrait\)\{#sceneCaption\{bottom:auto;top:/)});
+test('distance HUD moves off the field on small setup screens and is absent during shot outcomes',()=>{const css=readFileSync(new URL('../src/style.css',import.meta.url),'utf8');assert.match(css,/\[data-phase="result"\]\) #sceneCaption\{display:none/);assert.match(css,/orientation:portrait\)\{#sceneCaption\{bottom:auto;top:/)});
 test('two-axis view keeps ball, both posts and wall in frame at all four limits and is isolated from shoot and flight cameras',()=>{
  for(const [w,h]of [[320,310],[320,460],[390,490],[390,650],[667,185],[1024,600]])for(let seed=0;seed<72;seed++){
   let s=scenario(seed),base=shotCamera(s,null,'aim',w,h),spot=[s.bx,.11,s.bz];

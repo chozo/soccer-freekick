@@ -1,5 +1,5 @@
 import test from'node:test';import assert from'node:assert/strict';
-import{readFileSync}from'node:fs';import{CrowdAudio}from'../dist/crowd-audio.mjs';import{FakeAudioContext,soundBytes}from'./audio-fixture.mjs';
+import{readFileSync}from'node:fs';import{CrowdAudio}from'../src/crowd-audio.mjs';import{FakeAudioContext,soundBytes}from'./audio-fixture.mjs';
 test('crowd is gesture-unlocked; one loop, stronger independent goal voice, cuts and mute stop old sounds',async()=>{
  const a=new CrowdAudio({Context:FakeAudioContext,read:async u=>soundBytes(u)});
  assert.equal(a.ctx,null);a.setPhase('aim');a.unlock();await a.pending;const c=a.ctx;
@@ -21,7 +21,7 @@ test('a muted or skipped pending goal is not played late, missing assets do not 
  const broken=new CrowdAudio({Context:FakeAudioContext,read:async()=>{throw Error('unavailable')}});broken.unlock();await broken.pending;broken.effect('goal');broken.effect('kick');assert.equal(broken.ctx.sources.length,0);assert.equal(broken.ctx.oscillators.length,2);
 });
 function analyze(name){
- const b=readFileSync(new URL('../dist/sounds/'+name+'.wav',import.meta.url));
+ const b=readFileSync(new URL('../assets/sounds/'+name+'.wav',import.meta.url));
  assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WAVE');assert.equal(b.readUInt16LE(22),2);assert.equal(b.readUInt32LE(24),24000);
  let sum=0,peak=0,n=0;for(let i=44;i<b.length;i+=2){let x=b.readInt16LE(i)/32768;sum+=x*x;peak=Math.max(peak,Math.abs(x));n++}
  return{rms:Math.sqrt(sum/n),peak,duration:n/48000,b};

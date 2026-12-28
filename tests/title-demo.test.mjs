@@ -1,8 +1,8 @@
 import test from 'node:test';import assert from'node:assert/strict';
-import {TitleDemo}from'../dist/title-demo.mjs';
-import {Game}from'../dist/game.mjs';
-import {simulate,pointAt}from'../dist/physics.mjs';
-import {KICK_TIME}from'../dist/kinematics.mjs';
+import {TitleDemo}from'../src/title-demo.mjs';
+import {Game}from'../src/game.mjs';
+import {simulate,pointAt}from'../src/physics.mjs';
+import {KICK_TIME}from'../src/kinematics.mjs';
 test('title attract loop cycles real scoring kicks with different camera angles and ball motion',()=>{
  const d=new TitleDemo(),first=d.state;const seen=new Set(),angles=new Set();let flew=false,loops=0,last=d.index;
  for(let i=0;i<2400;i++){d.tick(1/120);const r=d.state;

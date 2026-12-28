@@ -1,6 +1,6 @@
-import{KICK_TIME,RUNUP}from'../dist/kinematics.mjs';
+import{KICK_TIME,RUNUP}from'../src/kinematics.mjs';
 import test from'node:test';import assert from'node:assert/strict';
-import{scenario,simulate,pointAt,R}from'../dist/physics.mjs';import{keeperCapsules,capsuleDistance,sweepBall,gloveTip}from'../dist/save.mjs';import{skeleton,sub,len}from'../dist/motion.mjs';import{aftermath,keeperDisplayTime}from'../dist/scene.mjs';
+import{scenario,simulate,pointAt,R}from'../src/physics.mjs';import{keeperCapsules,capsuleDistance,sweepBall,gloveTip}from'../src/save.mjs';import{skeleton,sub,len}from'../src/motion.mjs';import{aftermath,keeperDisplayTime}from'../src/scene.mjs';
 const reproductions=[[0,2,-.40,.03,.81],[1,-4,.40,-.30,.58],[8,-8,0,-.45,.58],[16,-6,.40,-.20,.73]];
 for(let [seed,aim,cx,cy,power]of reproductions)test('replayed v2/v3 contact trajectory versus current visible rig, seed '+seed,()=>{
  let s=scenario(seed),shot=simulate(s,{aim,cx,cy,power}),e=shot.end;

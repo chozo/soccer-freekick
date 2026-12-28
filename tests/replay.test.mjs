@@ -1,7 +1,7 @@
-import{KICK_TIME,RUNUP}from'../dist/kinematics.mjs';
+import{KICK_TIME,RUNUP}from'../src/kinematics.mjs';
 import test from'node:test';import assert from'node:assert/strict';
-import{Game,REPLAY_SPEED,REPLAY_ANGLES}from'../dist/game.mjs';import{scenario,simulate,pointAt,R,W,H}from'../dist/physics.mjs';
-import{replayCamera,shotCamera,aftermath}from'../dist/scene.mjs';import{netHit,netDeflect,netBall}from'../dist/goal-net.mjs';import{skeleton}from'../dist/motion.mjs';
+import{Game,REPLAY_SPEED,REPLAY_ANGLES}from'../src/game.mjs';import{scenario,simulate,pointAt,R,W,H}from'../src/physics.mjs';
+import{replayCamera,shotCamera,aftermath}from'../src/scene.mjs';import{netHit,netDeflect,netBall}from'../src/goal-net.mjs';import{skeleton}from'../src/motion.mjs';
 function kick(goal=true){let g=new Game(0);g.start();g.turn(goal?6:0);g.advance();g.hit(goal?-.4:0,-.2);g.advance();g.power=.73;g.advance();assert.equal(g.shot.goal,goal);return g}
 function tickUntil(g,target){for(let i=0;i<4000&&g.phase!==target;i++)g.tick(1/120);assert.equal(g.phase,target)}
 test('goal shows live impact and reaction, then starts a slower replay of the same kick without resimulation or double scoring',()=>{

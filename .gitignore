@@ -7,3 +7,8 @@ __pycache__/
 .env.*
 !.env.example
 .claude/settings.local.json
+
+# 生成物（npm run build）
+dist/
+.wrangler/
+.dev.vars*

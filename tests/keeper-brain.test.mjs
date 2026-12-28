@@ -1,6 +1,6 @@
-import{KICK_TIME,RUNUP}from'../dist/kinematics.mjs';
+import{KICK_TIME,RUNUP}from'../src/kinematics.mjs';
 import test from'node:test';import assert from'node:assert/strict';
-import{scenario,simulate}from'../dist/physics.mjs';import{READ,PUSH,seen,keeperIntent}from'../dist/keeper-brain.mjs';import{skeleton,sub}from'../dist/motion.mjs';
+import{scenario,simulate}from'../src/physics.mjs';import{READ,PUSH,seen,keeperIntent}from'../src/keeper-brain.mjs';import{skeleton,sub}from'../src/motion.mjs';
 const s={...scenario(0),bx:0,bz:-20,keeperX:0};
 const synthetic=(side=1)=>Array.from({length:100},(_,i)=>{let t=i/90;return{t,x:side*(4*t+t*t),y:.113+6*t-4.905*t*t,z:-20+23*t}});
 const rig=(s,points,t,end={x:0,y:0,z:0,t:1.5},goal=false)=>skeleton({s,role:'keeper',id:2,t,age:t+KICK_TIME,shot:{points,end,goal},active:true,idle:0});
