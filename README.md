@@ -1,6 +1,6 @@
 # soccer-freekick / フリーキックを決めろ！
 
-夜のスタジアムで直接フリーキックを蹴る、スマホ・PC向けの3Dブラウザゲーム。狙う方向・打ち出し角、打点による回転、パワーを操作し、壁とGKを攻略する。開発元の試遊版 v28（2026年12月27日）のソース一式を、Mac mini / Claude Codeで継続開発できる状態で引き継いだもの。GitHub上は非公開。
+夜のスタジアムで直接フリーキックを蹴る、スマホ・PC向けの3Dブラウザゲーム。狙う方向・打ち出し角、打点による回転、パワーを操作し、壁とGKを攻略する。開発元の試遊版 v28（2026年12月27日）のソース一式を、Mac mini / Claude Codeで継続開発できる状態で引き継いだもの。
 
 公開URL：<https://game.chozo.net/soccer-freekick/>
 
@@ -124,9 +124,17 @@ E2E_URL=https://game.chozo.net/soccer-freekick/ node tools/e2e.mjs   # 公開版
 - 台本は `tools/promo/scenario.js`、見た目は `promo.css`。ゲーム本体は変えず、`game.html`・`clock.js`・`hooks.js` が時計と音だけを撮影用に差し替え、画面のボタンを押して進める。`src/crowd-audio.mjs` の音量や効果音を変えたら `hooks.js` も合わせる。
 - `PROMO_EVERY=15 npm run promo` は確認用の一覧だけを作る。`PROMO_ENCODE_ONLY=1 npm run promo` は撮り直さずに書き出しだけやり直す。
 
-## 音声素材・ライセンス
+## 音声素材
 
-`assets/sounds/CREDITS.txt` を参照。ゴール歓声は D.jones 氏のCC0 1.0フィールド録音の加工素材。スタジアムの通常声援は独自の手続き生成。音楽は追加していない。WAVを同梱しているため追加取得は不要。音を再生成する場合のみPythonのnumpy/scipyと、ゴール素材の加工にはffmpegおよび元録音が必要。既存のゴール歓声を誤って置換しないこと。ソースの公開ライセンスは未設定。
+`assets/sounds/CREDITS.txt` を参照。ゴール歓声は D.jones 氏のCC0 1.0フィールド録音の加工素材。スタジアムの通常声援は独自の手続き生成。音楽は追加していない。WAVを同梱しているため追加取得は不要。音を再生成する場合のみPythonのnumpy/scipyと、ゴール素材の加工にはffmpegおよび元録音が必要。既存のゴール歓声を誤って置換しないこと。
+
+## ライセンス
+
+[MIT License](./LICENSE)（Copyright (c) 2026 chozo）です。改変・再配布・商用利用ができます。利用するときは、著作権表示とライセンス文を残してください。
+
+ゴール歓声の元の録音は D.jones 氏の「19 Football Crowd - Reaction To Goal.flac」（[Freesound](https://freesound.org/people/D.jones/sounds/528799/)、CC0 1.0）です。
+
+「フリーキックを決めろ！」「chozo」の名前やロゴを、作者が関わっているように見える形で使わないでください。
 
 ## 引き継ぎ版
 
